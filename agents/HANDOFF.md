@@ -16,9 +16,13 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs (2026-11-26):** #74 (`snarfdev1/integration`, M0/M1 batch, open
-  since 2026-11-02, mergeable, not merged) and #92 (`snarfdev/markdown-preview`,
-  read-only Markdown preview, ADR-0008, not merged). #91 merged 2026-11-22 as `c95a1a1`
+- **Open PRs (2026-11-29):** #74 only (`snarfdev1/integration`, M0/M1 batch, open
+  since 2026-11-02, mergeable, not merged). #92 merged 2026-11-29 as `89e312c`
+  (read-only Markdown preview, ADR-0008). Larry's native check: italics, bold,
+  lists, and headers render; `Markdown -web` draws a GFM table when the header
+  is its own block. In-editor tables stay the `«table»` marker; follow-up is
+  #93. GitHub refused a self-approval on #92 (author is larryr); Larry asked
+  for the merge directly. #91 merged 2026-11-22 as `c95a1a1`
   (core writes `/dev/cursor`; a column-tag drag shows acme's `boxcursor` while
   the button is held; the browser still has no such file). #90 merged
   2026-11-22 as `cf88282`
