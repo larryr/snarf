@@ -44,6 +44,16 @@ pub fn setSelect(t: *Text, q0: usize, q1: usize) Text.Error!void {
     const p0: usize = @intCast(p0i);
     const p1: usize = @intCast(p1i);
 
+    // `wintaglines` resizes the tag with `noredraw` set (wind.c:149-151). Keep
+    // the screen selection in step so the real resize does not repaint a stale
+    // range, but do not draw the temporary layout.
+    if (f.noredraw) {
+        f.p0 = p0;
+        f.p1 = p1;
+        f.ticked = ticked and p0 == p1;
+        return;
+    }
+
     // Screen already agrees: only the tick visibility might need a flip
     // (text.c:1215-1219). drawSel over an empty range == frtick.
     if (p0 == f.p0 and p1 == f.p1) {

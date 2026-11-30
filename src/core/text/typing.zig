@@ -33,6 +33,7 @@ const draw = @import("draw");
 const Text = @import("Text.zig");
 const Editor = @import("../Editor.zig");
 const wintag = @import("../wintag.zig");
+const Window = @import("../Window.zig");
 const mdpreview = @import("../markdown/preview.zig");
 
 // Plan 9 key runes. THE VALUES ARE THE 4e TREE'S (larryr/plan9@ed1a9c2
@@ -148,16 +149,33 @@ pub fn typeRune(t: *Text, ed: *Editor, r: u21) Text.Error!void {
 
         // --- scroll (R-P7-3): move the origin only; caret unmoved, run NOT
         //     committed (the C's case_Down/case_Up do no typecommit). ---
-        Kdown => return scrollDown(t, t.fr.maxlines / 3), // text.c:694-698
+        Kdown => {
+            // text.c:694-696: Down in a tag expands it; it does not scroll.
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, true);
+            return scrollDown(t, t.fr.maxlines / 3); // text.c:697-698
+        },
         Kscrollonedown => {
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, true); // text.c:699-701
             var n = mouseScrollSize(t.fr.maxlines); // text.c:702
             if (n == 0) n = 1; // text.c:703-704 (n<=0 clamp)
             return scrollDown(t, n);
         },
-        Kpgdown => return scrollDown(t, 2 * t.fr.maxlines / 3), // text.c:706-707
-        Kup => return scrollUp(t, t.fr.maxlines / 3), // text.c:712-716
-        Kscrolloneup => return scrollUp(t, mouseScrollSize(t.fr.maxlines)), // text.c:717-721
-        Kpgup => return scrollUp(t, 2 * t.fr.maxlines / 3), // text.c:722-723
+        Kpgdown => {
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, true);
+            return scrollDown(t, 2 * t.fr.maxlines / 3); // text.c:706-707
+        },
+        Kup => {
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, false); // text.c:712-714
+            return scrollUp(t, t.fr.maxlines / 3); // text.c:715-716
+        },
+        Kscrolloneup => {
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, false); // text.c:717-719
+            return scrollUp(t, mouseScrollSize(t.fr.maxlines)); // text.c:720-721
+        },
+        Kpgup => {
+            if (t.what == .tag) if (t.w) |w| return expandTag(w, false);
+            return scrollUp(t, 2 * t.fr.maxlines / 3); // text.c:722-723
+        },
 
         // --- line motion (text.c:728-762): commit the run, then jump. ---
         Khome => {
@@ -245,9 +263,26 @@ pub fn typeRune(t: *Text, ed: *Editor, r: u21) Text.Error!void {
     // text.c:938-939: a newline in a window's text commits it — for a TAG,
     // that is the rename (R-P17-7).
     if (r == '\n' and t.what == .tag) {
-        if (t.w) |w| try wintag.commit(ed, w);
+        if (t.w) |w| {
+            try wintag.commit(ed, w);
+            // rows.c:293-295: a newline expands the tag, then the window relayouts.
+            w.tagexpand = true;
+            _ = try w.resize(w.r, true, true);
+        }
     }
     t.iq1 = t.q0; // text.c:940
+}
+
+/// Tagdown / Tagup (text.c:776-791). Down shows every line of the tag. Up
+/// collapses it to one. The lines come out of this window's body.
+fn expandTag(w: *Window, expand: bool) Text.Error!void {
+    if (expand) {
+        w.tagexpand = true;
+    } else {
+        w.tagexpand = false;
+        w.taglines = 1; // text.c:788
+    }
+    _ = try w.resize(w.r, true, true);
 }
 
 // ==========================================================================

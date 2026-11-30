@@ -44,8 +44,14 @@ id: u32,
 /// `Window`↔`Column` import cycle is intended and legal in Zig, the same
 /// precedent as the `Window`↔`Text` cycle above.
 col: ?*Column = null,
-/// Tag height in lines — fixed at 1 this phase (R-P8-1; `wintaglines` is later).
+/// Tag height in lines. `wintaglines` (wind.c:140) recomputes it on resize.
+/// A window starts expanded (`tagexpand`, wind.c:28), so a long path wraps
+/// onto as many lines as the text needs and the body gives up that space.
 taglines: i32 = 1,
+/// `w->tagexpand` (dat.h:273). Down arrow in the tag sets it; Up clears it.
+tagexpand: bool = true,
+/// `w->showdel` (dat.h:244). A collapsed tag still grows until `Del` is visible.
+showdel: bool = false,
 maxlines: usize = 0,
 /// `w->dirty` (dat.h:187): set true by a recorded BODY edit (Text.insertAt/
 /// deleteRange, text.c:378/474); read by `clean` (the Del two-strike) and, once
@@ -104,6 +110,8 @@ pub fn init(w: *Window, chrome: *const Chrome, body_file: *File, id: u32, r: Rec
     // `preview`, so it has to be null before the first paint (ADR-0008).
     w.preview = null;
     w.taglines = 1; // wind.c:27
+    w.tagexpand = true; // wind.c:28 — heap windows do not apply field defaults
+    w.showdel = false;
     w.id = id; // wind.c:30
     w.col = null;
     w.r = r;
@@ -174,7 +182,7 @@ pub fn deinit(w: *Window) void {
     }
 }
 
-/// `winresize` (wind.c:179-250), taglines==1, no mouse warp: relayout the tag
+/// `winresize` (wind.c:179-250), no mouse warp: relayout the tag
 /// over the top strip and the body below the divider (or collapse the body when
 /// the rect is too short for even one line). Returns the new `r.max.y`.
 ///
@@ -191,9 +199,11 @@ pub fn resize(w: *Window, r: Rect, safe: bool, keepextra: bool) Error!i32 {
     w.tagtop = r;
     w.tagtop.max.y = r.min.y + fh;
 
+    // Recompute the tag height from its text (wind.c:196-200). `wintaglines`
+    // lays the tag out in the whole window rect, off-screen, to count lines.
+    w.taglines = try wintag.tagLines(w, r);
     var r1 = r; // wind.c:193-194
     r1.max.y = @min(r.max.y, r1.min.y + w.taglines * fh);
-    // taglines stays 1 (no wintaglines recompute, wind.c:196-200).
 
     // Resize & redraw the tag (wind.c:204-208).
     _ = try w.tag.resize(r1, true);
@@ -523,4 +533,34 @@ test "window: clean two-strikes on dirty, read via the pending-warnings accessor
     try testing.expect(!w.clean(&ed, false));
     try testing.expect(!w.dirty);
     try testing.expect(ed.warningText().len > warn_len); // warned again
+}
+
+test "window: a long tag wraps, Up collapses it, Down expands it" {
+    const h = try WinHarness.init("", proto.Rect.make(0, 0, 140, 220));
+    defer h.deinit();
+    const w = &h.w;
+    try w.tag.insertAt(0, "abcdefghijklmnopqrstuvwxyz0123456789 Del Snarf | Look ", true);
+    _ = try w.resize(w.r, true, true);
+    try testing.expect(w.taglines > 1);
+    const expanded = w.taglines;
+    const body_y = w.body.all.min.y;
+
+    // Scrolled to the tail, as `show` does when the caret sits at the end of
+    // a wrapped tag. Collapse must bring the name back, not a blank line.
+    w.tag.org = w.tag.file.buffer.len();
+    w.tagexpand = false;
+    w.taglines = 1;
+    _ = try w.resize(w.r, true, true);
+    try testing.expectEqual(@as(i32, 1), w.taglines);
+    try testing.expectEqual(@as(usize, 0), w.tag.org);
+    try testing.expect(w.tag.fr.nchars > 0);
+    var shown: [16]u8 = undefined;
+    const got = w.tag.file.buffer.read(0, 4, &shown);
+    try testing.expectEqualStrings("abcd", got);
+    try testing.expect(w.body.all.min.y < body_y);
+
+    w.tagexpand = true;
+    _ = try w.resize(w.r, true, true);
+    try testing.expectEqual(expanded, w.taglines);
+    try testing.expectEqual(body_y, w.body.all.min.y);
 }

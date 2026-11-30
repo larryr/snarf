@@ -891,7 +891,9 @@ test "phase-12b: +Errors scene — two-strike Del warning surfaces in the rightm
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0x86a3f4679b1b8d21,
     // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
-    try testing.expectEqual(@as(u64, 0x58b465526526017b), hb.hash());
+    // RE-FROZEN 2026-11-29: the placeholder window's tag wraps to two lines
+    // (`wintaglines`), so the +Errors window below it sits lower.
+    try testing.expectEqual(@as(u64, 0x8f8808a0a0083559), hb.hash());
 }
 
 test "phase-10: served tree scene (T15)" {

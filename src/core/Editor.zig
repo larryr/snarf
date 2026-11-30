@@ -309,6 +309,11 @@ pub fn handleKey(ed: *Editor, r: u21) !void {
         if (place.colOf(t)) |c| ed.activecol = c;
     }
     try t.typeRune(ed, r);
+    // rows.c:291-295: every key in a window tag may change how many lines it
+    // needs. Arrow and newline keys resize inside `typeRune` as well.
+    if (t.what == .tag) {
+        if (t.w) |w| _ = try w.resize(w.r, true, true);
+    }
     ed.needs_flush = true;
 }
 

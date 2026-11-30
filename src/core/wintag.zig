@@ -31,6 +31,7 @@ const draw = @import("draw");
 const Text = @import("text/Text.zig");
 const Window = @import("Window.zig");
 const Editor = @import("Editor.zig");
+const Chrome = @import("Chrome.zig");
 
 const Rect = draw.Rect;
 const Error = Text.Error;
@@ -136,8 +137,8 @@ pub fn parseTag(w: *Window, a: std.mem.Allocator) error{OutOfMemory}!Parsed {
 /// `winsettag1` (wind.c:469-577), ported per exec contract §3c. No tag cache, so
 /// the C's ncache sync and `needundo` dance are n/a; the `tag.file->mod ⇒
 /// wincommit` entry (wind.c:485-486) needs `ed` and lives in `setTagCommit`.
-/// The Put arm is live since phase 17 (wind.c:514-518). taglines==1 ⇒ the final
-/// `winresize` arm (wind.c:573-576) is dead, but `drawButton` (wind.c:572) is not.
+/// The Put arm is live since phase 17 (wind.c:514-518). A changed tag may wrap,
+/// so the final `winresize` arm (wind.c:573-576) runs from `setTag1`.
 pub fn setTag1(w: *Window) Error!void {
     const a = w.chrome.allocator;
 
@@ -221,6 +222,9 @@ pub fn setTag1(w: *Window) Error!void {
     if (w.tag.q1 > n_total) w.tag.q1 = n_total;
     try w.tag.setSelect(w.tag.q0, w.tag.q1);
     try w.drawButton();
+    // wind.c:573-576. Relayout only when the tag gained or lost a line, so a
+    // one-line tag does not get a second resize (that resize rewrites `w.r`).
+    if (try tagLines(w, w.r) != w.taglines) _ = try w.resize(w.r, true, true);
 }
 
 /// wind.c:514-518 inside the `filemenu` block: `dirty = nname && (ncache ||
@@ -234,6 +238,74 @@ fn putShown(w: *Window) bool {
 fn shiftClamp(v: usize, shift: isize) usize {
     const r = @as(isize, @intCast(v)) + shift;
     return if (r < 0) 0 else @intCast(r);
+}
+
+/// `wintaglines` (wind.c:140-177). `r` is the whole window. The tag is laid out
+/// in that rect without drawing, and the result is how many lines to keep.
+pub fn tagLines(w: *Window, r: draw.Rect) Error!i32 {
+    // A scrolled tag hides its own name: the caret is parked at the end, and
+    // `show` slides `org` there, so a one-line tag draws the tail (or nothing).
+    // The tag always lays out from the first rune. Scrolling it is not how
+    // acme reveals the rest; Down does.
+    w.tag.org = 0;
+    if (!w.tagexpand and !w.showdel) return 1; // wind.c:146-147
+    // A tag with no newline whose text fits the line does not need the
+    // measuring resize. That resize lays the tag out in the whole window.
+    if (fitsOnOneLine(w, r)) return 1;
+    w.showdel = false; // wind.c:148
+    w.tag.fr.noredraw = true; // wind.c:149
+    _ = try w.tag.resize(r, true); // wind.c:150
+    w.tag.fr.noredraw = false; // wind.c:151
+
+    if (!w.tagexpand) {
+        // Just enough lines to show `Del` (wind.c:154-160).
+        const n = delRunePos(w) orelse return 1;
+        const p = w.tag.fr.ptOfChar(n);
+        const dy = p.y - w.tag.fr.r.min.y;
+        const fh = w.tag.fr.font.height;
+        if (fh <= 0) return 1;
+        return 1 + @divTrunc(dy, fh);
+    }
+
+    // Can't use more lines than the window holds (wind.c:164-165).
+    if (w.tag.fr.nlines >= w.tag.fr.maxlines) return @intCast(w.tag.fr.maxlines);
+
+    var n: i32 = @intCast(w.tag.fr.nlines); // wind.c:168
+    const nc = w.tag.file.buffer.len();
+    if (nc > 0) { // wind.c:169-173
+        var tmp: [4]u8 = undefined;
+        const last = w.tag.file.buffer.read(nc - 1, 1, &tmp);
+        if (std.mem.eql(u8, last, "\n")) n += 1;
+    }
+    if (n == 0) n = 1; // wind.c:174-175
+    return n;
+}
+
+/// True when the tag text is a single line that fits in `r` beside the scrollbar.
+/// One character of slack: the frame wraps a little earlier than `stringWidth`.
+fn fitsOnOneLine(w: *Window, r: draw.Rect) bool {
+    const n = w.tag.file.buffer.len();
+    if (n == 0) return true;
+    const a = w.chrome.allocator;
+    const buf = a.alloc(u8, n * 4) catch return false;
+    defer a.free(buf);
+    const s = w.tag.file.buffer.read(0, n, buf);
+    if (std.mem.indexOfAny(u8, s, "\n\t") != null) return false;
+    const slack: i32 = w.chrome.font.height / 2;
+    const inner = (r.max.x - r.min.x) - (Chrome.scrollwid + Chrome.scrollgap) - slack;
+    if (inner <= 0) return false;
+    return w.chrome.font.stringWidth(s) <= inner;
+}
+
+/// Rune index of `Del`, or null when the tag has no room for it (`delrunepos`,
+/// wind.c:111-122). `parsetag`'s name length plus 2.
+fn delRunePos(w: *Window) ?usize {
+    const a = w.chrome.allocator;
+    const runes = tagRunes(w, a) catch return null;
+    defer a.free(runes);
+    const i = nameEndRune(runes) + 2;
+    if (i >= runes.len) return null;
+    return i;
 }
 
 /// `winsettag` (wind.c:577-593): the `file->ntext` fan-out collapses to one
