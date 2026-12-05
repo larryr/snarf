@@ -16,11 +16,13 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs (2026-11-29):** #74 only (`snarfdev1/integration`, M0/M1 batch, open
-  since 2026-11-02, mergeable, not merged). Window tags wrap (`a56a998`,
-  committed on `main` at Larry's request): `tagexpand` is on, Down/wheel
-  opens every line, Up collapses to one, and the tag lays out from the
-  first rune. The layout box still does not drag or grow (`coldragwin`).
+- **Open PRs:** #94 (`grok/coldragwin`, `coldragwin`: the window-tag box
+  moves a window between columns, reorders it, resizes it against the
+  window above, and the three clicks grow / pack / take the column). #74
+  (`snarfdev1/integration`, M0/M1 batch, open since 2026-11-02, mergeable,
+  not merged). Window tags wrap (`a56a998` on `main`): `tagexpand` is on,
+  Down/wheel opens every line, Up collapses to one, and the tag lays out
+  from the first rune.
   #92 merged 2026-11-29 as `89e312c`
   (read-only Markdown preview, ADR-0008). Larry's native check: italics, bold,
   lists, and headers render; `Markdown -web` draws a GFM table when the header
