@@ -234,16 +234,19 @@ test "dragcol C-08: a chord cancels, and a later C-01 drag still resizes" {
     try expectCols(h, at200_l, at200_r);
 }
 
-test "dragcol C-09: dragging a window-tag button does not move layout" {
+test "dragcol C-09: a window-tag flick moves that window, not the columns" {
     const h = try openTwo();
     defer h.deinit();
-    const w = h.tree.row.col.items[0].w.items[0];
-    const wr = w.r;
+    const c0 = h.tree.row.col.items[0];
+    const c1 = h.tree.row.col.items[1];
+    const w = c0.w.items[0];
     const p = Editor.center(w.tag.scrollr);
     try ev(h, p.x, p.y, B1);
     try ev(h, p.x + 80, p.y, B1);
     try ev(h, p.x + 80, p.y, 0);
-    try testing.expectEqual(wr, w.r);
+    try testing.expectEqual(@as(usize, 0), c0.w.items.len);
+    try testing.expectEqual(@as(usize, 1), c1.w.items.len);
+    try testing.expectEqual(w, c1.w.items[0]);
     try expectCols(h, split_l, split_r);
 }
 

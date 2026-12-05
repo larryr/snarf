@@ -3,21 +3,17 @@
 //! of `Column.zig` so that file stays inside the ~400-line cap; `Column` keeps a
 //! decl alias, so `c.grow(w)` resolves exactly as a method would.
 //!
-//! SCOPE (R-P12b-3, phase-16b contract item 11): the `but == 1` arm ONLY —
-//! "grow this window a bit at its neighbours' expense", which is the call
-//! `makenewwindow` makes when the window it just placed came out under two lines
-//! (util.c:494-495) and the one `coladd` makes to fatten a landing window before
-//! splitting it (cols.c:81-87). `colgrow` is 141 lines in the C, past the
-//! contract's verbatim-port threshold, so its other arms stay out:
+//! `grow` is the `but == 1` arm: "grow this window a bit at its neighbours'
+//! expense". `makenewwindow` calls it when a new window came out under two
+//! lines (util.c:494-495). `growBut` is the whole `colgrow` switch the layout
+//! box uses (cols.c:507):
 //!
-//!   * `but < 0` — "make sure the window fills its own space", the Zerox/
-//!     `winctl`-resize path (exec.c:1344). No caller in the port yet.
-//!   * `but == 2` / `but == 3` — the layout-box clicks (cols.c:507, phase 8
-//!     deferred them with the rest of the layout box). `but == 3` also reorders
-//!     the column and sets `safe = FALSE`, which nothing here is ready for.
+//!   * `but < 0` — fill the window's own slot (exec.c:1344). No caller yet.
+//!   * `but == 2` — this window takes the column; every neighbour keeps a tag.
+//!   * `but == 3` — this window becomes the column (swapped to index 0) and
+//!     the others are marked empty (`maxlines = 0`, `safe = false`).
 //!
-//! The PACKING half below (cols.c:407-470) is shared by every arm in the C and
-//! is ported whole, so adding an arm later is the `if` above it, not a rewrite.
+//! The PACKING half (cols.c:407-470) is shared by `but == 1` and `but == 2`.
 //!
 //! NOT YET PORTED: `winmousebut(w)` (cols.c:471) warps the pointer onto the
 //! grown window's tag button. Under R-EDIT-25 a warp is a `/dev/mouse` write
@@ -42,12 +38,41 @@ const Rect = draw.Rect;
 ///
 /// `error.IoError` if `w` is not in `c` (the C `error()`s, cols.c:341).
 pub fn grow(c: *Column, w: *Window) Text.Error!void {
+    try growBut(c, w, 1);
+}
+
+/// `colgrow` (cols.c:333-472) for a layout-box click. `but` is 1, 2, or 3
+/// (acme.c:596-600). `but < 0` fills the window's slot and returns.
+pub fn growBut(c: *Column, w: *Window, but: i32) Text.Error!void {
     const i = indexOf(c, w) orelse return error.IoError; // cols.c:338-341
     const a = c.chrome.allocator;
     const nw = c.w.items.len;
 
     var cr = c.r; // cols.c:344
+    if (but < 0) { // cols.c:346-353
+        var r = w.r;
+        if (i + 1 == nw or !c.safe)
+            r.max.y = cr.max.y
+        else
+            r.max.y = c.w.items[i + 1].r.min.y - Chrome.border;
+        _ = try w.resize(r, false, true);
+        return;
+    }
     cr.min.y = c.w.items[0].r.min.y; // cols.c:355
+    if (but == 3) { // cols.c:356-367 full size
+        if (i != 0) {
+            const v = c.w.items[0];
+            c.w.items[0] = w;
+            c.w.items[i] = v;
+        }
+        const screen = &c.chrome.display.image;
+        const back = c.chrome.body_cols[@intFromEnum(draw.Frame.ColorSlot.back)];
+        try screen.draw(cr, back, null, .{});
+        _ = try w.resize(cr, false, true);
+        for (c.w.items[1..]) |v| v.body.fr.maxlines = 0;
+        c.safe = false;
+        return;
+    }
 
     // Old line count per window, and the column's total (cols.c:368-375).
     // `taglines-1` is the tag's contribution above the single line every
@@ -65,6 +90,12 @@ pub fn grow(c: *Column, w: *Window) Text.Error!void {
         const l = v.taglines - 1 + @as(i32, @intCast(v.body.fr.maxlines)); // cols.c:377
         nl[j] = l;
         tot += l;
+    }
+
+    if (but == 2) { // cols.c:380-382 as big as can be
+        @memset(nl, 0);
+        try pack(c, w, i, cr, nl, ny);
+        return;
     }
 
     // Approximate the new line count for this window (cols.c:387-392).
