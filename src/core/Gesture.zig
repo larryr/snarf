@@ -23,6 +23,7 @@ const place = @import("place.zig");
 const exec = @import("exec/exec.zig");
 const textselect = @import("textselect.zig");
 const dragcol = @import("dragcol.zig");
+const dragwin = @import("dragwin.zig");
 const wintag = @import("wintag.zig");
 
 const Gesture = @This();
@@ -56,6 +57,9 @@ scroll_but: u8 = 0,
 /// A column-tag button drag (`rowdragcol`, rows.c:140-206). `col == null` is
 /// idle. The machine is `dragcol.zig`; this file only routes samples at it.
 col_drag: dragcol.Drag = .{},
+/// A window-tag button drag (`coldragwin`, cols.c:476-556). `win == null` is
+/// idle. Checked before `col_drag`.
+win_drag: dragwin.Drag = .{},
 /// The live colored B2/B3 sweep (`xselect`, text.c:1260-1341), non-null only while
 /// `mouse_state` is `.sweeping_b2`/`.sweeping_b3`. Paints a TEMPORARY colored
 /// overlay (never touches the frame's real `p0`/`p1`) that `select23End` fully
@@ -161,6 +165,10 @@ pub fn handleMouse(g: *Gesture, ed: *Editor, ev: MouseEvent) !void {
     // A column drag owns every sample until it ends, including ones that have
     // left the button (rows.c:154's readmouse loop). Before the text gesture,
     // so those samples never hit-test into a body selection.
+    if (g.win_drag.win != null) {
+        if (try dragwin.step(ed, &g.win_drag, ev)) g.win_drag = .{};
+        return;
+    }
     if (g.col_drag.col != null) {
         if (try dragcol.step(ed, &g.col_drag, ev)) g.col_drag = .{};
         return;
@@ -198,8 +206,9 @@ pub fn handleMouse(g: *Gesture, ed: *Editor, ev: MouseEvent) !void {
     // (R-P8-8). A column tag's button starts `rowdragcol` on an exact B1, B2,
     // or B3 (acme.c:632-633); the button number is ignored (rows.c:148). A
     // chord on that press does not start a drag and does not fall through
-    // into `textselect`. A window tag's square stays a no-op (`coldragwin`
-    // still deferred). The row tag's strip stays a no-op. Wheels never reach
+    // into `textselect`. A window tag's button starts `coldragwin` the same
+    // way; `but` is 1, 2, or 3 (acme.c:596-600). The row tag's strip stays a
+    // no-op. Wheels never reach
     // here (handled above); a wheel over a body scrollbar therefore scrolls, a
     // benign divergence from the C (which no-ops it).
     if (hit.region == .scrollbar) {
@@ -219,6 +228,18 @@ pub fn handleMouse(g: *Gesture, ed: *Editor, ev: MouseEvent) !void {
             // `t.col` (dat.h) is `place.colOf`; a columntag `rowwhich` returned
             // is that column.
             if (place.colOf(t)) |c| dragcol.begin(ed, &g.col_drag, c, b, pt);
+        } else if (t.what == .tag and (b == B1 or b == B2 or b == B3)) {
+            if (t.w) |w| {
+                if (place.colOf(t)) |c| {
+                    const but: i32 = switch (b) {
+                        B1 => 1,
+                        B2 => 2,
+                        B3 => 3,
+                        else => 0,
+                    };
+                    dragwin.begin(ed, &g.win_drag, c, w, b, but, pt);
+                }
+            }
         }
         return;
     }

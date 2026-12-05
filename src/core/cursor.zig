@@ -48,8 +48,7 @@ pub const Image = struct {
 };
 
 /// Acme's `boxcursor` (`acme.c:956-966`). The drag clue for a column-tag
-/// button (`rows.c:151`) and, when it is ported, a window-tag button
-/// (`cols.c:485`). Hotspot (−7, −7).
+/// button (`rows.c:151`) and a window-tag button (`cols.c:485`). Hotspot (−7, −7).
 pub const box: Image = .{
     .offset = .{ .x = -7, .y = -7 },
     .clr = .{
