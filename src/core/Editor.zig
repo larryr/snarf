@@ -110,7 +110,8 @@ mousew: ?*Window = null,
 /// The C's fourth writer is the scrollbar drag arm (acme.c:639-640): a column-tag
 /// drag (`rowdragcol`) sets this when the gesture ends and the column is still in
 /// the row (click, cancel, leftmost no-op, resize, shuffle), not at press time.
-/// `coldragwin` is still unported, so a window-tag drag does not. A global in the
+/// A window-tag drag (`coldragwin`) sets it the same way, to the window's
+/// column after the move. A global in the
 /// C; a field here (S-07 P-3, no globals).
 activecol: ?*Column = null,
 /// The mouse gesture machine's own state (`Gesture.zig`) — `gesture_text`,

@@ -13,7 +13,8 @@
 //! landing window first" loop (cols.c:81-87) is still deferred, because it
 //! changes `coladd`'s geometry and the accept goldens pin it — the buggered
 //! fallback still fires when the clamped landing position can't fit.
-//! `colsort`/`coldragwin` remain later phases.
+//! `coldragwin` lives in `core/dragwin.zig` and moves an existing window
+//! through `adopt` (the `w != nil` arm of `coladd`). `colsort` remains later.
 //!
 //! Windows are individually HEAP-allocated (`allocator.create`) and stored as
 //! pointers so their addresses stay stable — a `Text`'s `SelectState` aliases
@@ -313,11 +314,75 @@ pub fn relayout(c: *Column, r: Rect) Error!void {
     c.r = r; // cols.c:271
 }
 
-/// `colgrow` (cols.c:333-472), the `but == 1` arm — grow `w` at its neighbours'
-/// expense. The body lives in `core/colgrow.zig` (size seam, S-07 §2); this
-/// decl alias keeps `c.grow(w)` resolving as a method. See that file for what
-/// the other `but` arms are and why they are still out.
+/// `colgrow` (cols.c:333-472). `grow` is `but == 1` (`c.grow(w)`). `growBut`
+/// is the layout-box switch (`but` 1, 2, or 3). Bodies live in `colgrow.zig`.
 pub const grow = @import("colgrow.zig").grow;
+pub const growBut = @import("colgrow.zig").growBut;
+
+/// `coladd` when `w` already exists (cols.c:132-148): carve a slot at `y_in`
+/// the way `add` does, then `winresize` `w` into it and splice it in. Does not
+/// allocate a window or bump `winid`. The caller has already `close`d `w` out
+/// of its old column (`dofree` false).
+pub fn adopt(c: *Column, w: *Window, y_in: i32) Error!void {
+    const a = c.chrome.allocator;
+    const font = c.chrome.font;
+    const fh: i32 = font.height;
+    const screen = &c.chrome.display.image;
+
+    var y = y_in;
+    var r = c.r;
+    r.min.y = c.tag.fr.r.max.y + Chrome.border; // cols.c:61
+    const nw = c.w.items.len;
+
+    if (y < r.min.y and nw > 0) { // cols.c:62-64
+        const v = c.w.items[nw - 1];
+        y = v.body.fr.r.min.y + @divTrunc(dy(v.body.fr.r), 2);
+    }
+
+    var i: usize = 0;
+    while (i < nw) : (i += 1) {
+        if (y < c.w.items[i].r.max.y) break;
+    }
+
+    var buggered = false;
+    if (nw > 0) {
+        if (i < nw) i += 1; // cols.c:74-75
+        const v = c.w.items[i - 1];
+        const minht = fh + Chrome.border + 1; // cols.c:79
+        var spins: usize = 0;
+        while (!c.safe or v.body.fr.maxlines <= 3 or dy(v.body.all) <= minht) {
+            spins += 1;
+            if (spins > 10) { // cols.c:82-84
+                buggered = true;
+                break;
+            }
+            try c.grow(v); // cols.c:86
+        }
+
+        const ymax = if (i < nw) c.w.items[i].r.min.y - Chrome.border else c.r.max.y;
+        y = @max(y, v.tagtop.max.y + Chrome.border);
+        y = @min(y, ymax - minht);
+        if (y < v.tagtop.max.y + Chrome.border) buggered = true;
+
+        r = v.r;
+        r.max.y = ymax;
+        try screen.draw(r, v.body.fr.col(.back), null, .{});
+        var r1 = r;
+        y = @min(y, ymax - (fh * v.taglines + fh + Chrome.border + 1));
+        const nlines: i32 = @intCast(v.body.fr.nlines);
+        r1.max.y = @min(y, v.body.fr.r.min.y + nlines * fh);
+        r1.min.y = try v.resize(r1, false, false);
+        r1.max.y = r1.min.y + Chrome.border;
+        try screen.draw(r1, c.chrome.rule, null, .{});
+        r.min.y = r1.max.y;
+    }
+
+    w.col = c; // cols.c:133
+    _ = try w.resize(r, false, true); // cols.c:134
+    try c.w.insert(a, i, w); // cols.c:140-143
+    c.safe = true;
+    if (buggered) try c.relayout(c.r);
+}
 
 /// `colwhich` (cols.c:558-580): the `Text` at `p` — the column tag, a window's
 /// tag (its collapsed `tagtop` or full tag rect), or its body — or `null` when
