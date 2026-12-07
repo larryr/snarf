@@ -16,11 +16,11 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #94 (`grok/coldragwin`, `coldragwin`: the window-tag box
-  moves a window between columns, reorders it, resizes it against the
-  window above, and the three clicks grow / pack / take the column). #74
-  (`snarfdev1/integration`, M0/M1 batch, open since 2026-11-02, mergeable,
-  not merged). Window tags wrap (`a56a998` on `main`): `tagexpand` is on,
+- **Open PRs:** #74 only (`snarfdev1/integration`, M0/M1 batch, open
+  since 2026-11-02, mergeable, not merged). #94 merged 2026-12-07 as
+  `e7c6c10` (window-tag box is `coldragwin`: move between columns, reorder,
+  resize against the window above; clicks grow / pack / take the column).
+  Window tags wrap (`a56a998` on `main`): `tagexpand` is on,
   Down/wheel opens every line, Up collapses to one, and the tag lays out
   from the first rune.
   #92 merged 2026-11-29 as `89e312c`
@@ -33,7 +33,7 @@ one fact that had gone stale and wrong (PR creation — see below).
   the button is held; the browser still has no such file). #90 merged
   2026-11-22 as `cf88282`
   (column-tag drag is acme `rowdragcol`: resize against the left neighbor, or
-  reorder when the release is outside the column; `coldragwin` still unported;
+  reorder when the release is outside the column; window-tag drag landed in #94;
   a pair too narrow for two columns refuses the resize). #89 merged 2026-11-21
   as `b0a39da`
   (Help / `+Help`, root tag ends with `Help`, `snarf -h`/`--help`; GitHub
