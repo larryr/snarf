@@ -70,7 +70,8 @@ pub const text: []const u8 =
     \\  --            end of flags. Later arguments are files, even ones that
     \\                start with -
     \\  Each named file or directory opens a window. A name that does not
-    \\  exist yet opens as an empty window. With no names, snarf opens /.
+    \\  exist yet opens as an empty window. With no names, snarf opens the
+    \\  current directory.
     \\
     \\Commands (point at the word and press B2)
     \\  Put       write the window to its file

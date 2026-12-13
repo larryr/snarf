@@ -417,15 +417,12 @@ test "main_native: shutdown drains, then hangs up the host session, BEFORE teard
 test "main_native: the file-argument directory is freed at the size it was allocated (#74 review, currentPathAlloc's sentinel)" {
     // std.testing.allocator fails the test on a size-mismatched free, which
     // is what `main` printed at every exit with file arguments.
-    for ([_]usize{ 0, 1, 3 }) |n| {
-        const d = try main_native.ArgsDir.init(testing.allocator, testing.io, n);
-        defer d.deinit(testing.allocator);
-        try testing.expect(d.path.len != 0 and d.path[0] == '/');
-        try testing.expectEqual(@as(u8, 0), d.path.ptr[d.path.len]);
-        if (n == 0) try testing.expectEqualStrings("/", d.path);
-    }
+    const d = try main_native.ArgsDir.init(testing.allocator, testing.io);
+    defer d.deinit(testing.allocator);
+    try testing.expect(d.path.len != 0 and d.path[0] == '/');
+    try testing.expectEqual(@as(u8, 0), d.path.ptr[d.path.len]);
     // `main` goes through ArgsDir rather than its own slice.
     const src = @embedFile("main_native.zig");
-    try testing.expect(std.mem.indexOf(u8, src, "const cwd = try ArgsDir.init(gpa, init.io, cmdline.files.len);") != null);
+    try testing.expect(std.mem.indexOf(u8, src, "const cwd = try ArgsDir.init(gpa, init.io);") != null);
     try testing.expect(std.mem.indexOf(u8, src, "defer cwd.deinit(gpa);") != null);
 }

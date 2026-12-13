@@ -142,7 +142,7 @@ pub fn main(init: std.process.Init) !void {
     const pal = colorsFromFlags(cmdline.flags) orelse std.process.exit(2);
     // acme.c:261-266: each file argument, rooted at the working directory
     // (acme's `wdir`, acme.c:293-296) by `boot`.
-    const cwd = try ArgsDir.init(gpa, init.io, cmdline.files.len);
+    const cwd = try ArgsDir.init(gpa, init.io);
     defer cwd.deinit(gpa);
     const a = try gpa.create(App);
     defer gpa.destroy(a);
@@ -294,15 +294,16 @@ fn openMarkdownHtml(ctx: *anyopaque, html: []const u8) void {
     _ = child.wait(io) catch {};
 }
 
-/// The directory the file arguments are rooted at (acme's `wdir`): the working
-/// directory when there are any, else `/` (unused). It owns `path` and frees
-/// it with the sentinel `currentPathAlloc` allocated. Typing it `[]u8` frees
-/// one byte short, which DebugAllocator reports at every exit.
+/// The directory the file arguments are rooted at (acme's `wdir`, acme.c:158
+/// `getwd`). With no file arguments this is also the directory window
+/// (acme.c:258-259). It owns `path` and frees it with the sentinel
+/// `currentPathAlloc` allocated. Typing it `[]u8` frees one byte short.
 pub const ArgsDir = struct {
     path: [:0]u8,
 
-    pub fn init(gpa: std.mem.Allocator, io: std.Io, nfiles: usize) !ArgsDir {
-        return .{ .path = if (nfiles != 0) try std.process.currentPathAlloc(io, gpa) else try gpa.dupeZ(u8, "/") };
+    pub fn init(gpa: std.mem.Allocator, io: std.Io) !ArgsDir {
+        const path = std.process.currentPathAlloc(io, gpa) catch try gpa.dupeZ(u8, "/");
+        return .{ .path = path };
     }
 
     pub fn deinit(self: ArgsDir, gpa: std.mem.Allocator) void {
@@ -315,7 +316,7 @@ pub const ArgsDir = struct {
 /// real `/` in `main`, a scratch directory in the tests. `files` are the
 /// command line's file arguments as typed (acme.c:261-266); `cwd` (acme's
 /// `wdir`) roots the relative ones (acme.c:293-296). No file arguments opens
-/// the `/` directory window (acme.c:258-259). Each allocating step sets its
+/// that directory (acme.c:258-259). Each allocating step sets its
 /// `a.built` flag, so `shutdown` can undo a partial boot.
 pub fn boot(gpa: std.mem.Allocator, io: std.Io, a: *App, pal: *const core.Palette, host_root: []const u8, cwd: []const u8, files: []const []const u8) !void {
     // ---- draw stack ----
@@ -408,7 +409,7 @@ pub fn boot(gpa: std.mem.Allocator, io: std.Io, a: *App, pal: *const core.Palett
     {
         const cols = a.tree.row.col.items;
         if (files.len == 0) {
-            _ = try core.openfile.readFile(&a.editor, cols[cols.len - 1], "/");
+            _ = try core.openfile.readFile(&a.editor, cols[cols.len - 1], cwd); // acme.c:258-259 readfile(c, wdir)
         } else for (files, 0..) |typed, i| {
             const f = try native_args.absolute(gpa, cwd, typed);
             defer gpa.free(f);
