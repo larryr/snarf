@@ -16,8 +16,16 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #101 (`grok/monadnock-default`: monadnock is the default
-  scheme, ADR-0009). #98 merged 2026-12-13 as `9071882` (no file arguments
+- **Open PRs:** #103 (`grok/chord-undo-view`: a Snarf-chord undo
+  repaints the frame; #102 step 16). Step 17 is still the Mac devdraw
+  mapping: Control while Option is held is a plain button 1, so the
+  2-1 Look chord cannot be formed. #101 (`grok/monadnock-default`:
+  monadnock is the default scheme, ADR-0009) is open and not merged;
+  the installed binary stays sunapee until that lands and `make install`.
+  Walkthrough issues filed 2026-12-13: #99 Dump does not store the Mac
+  window size, #100 a click on `/mnt/snarf-self` does nothing (rename
+  to `/mnt/snarf` is deferred), #102 the two chords. Checklist steps
+  1–15 pass; 16–17 fail on #102; 18–26 not walked. #98 merged 2026-12-13 as `9071882` (no file arguments
   open the shell's current directory). Larry marked that working on the
   #10 checklist, along with steps 1–5. #97 merged 2026-12-13 as `19606ca` (source is MIT,
   copyright Larry Rau; an unmodified copy may be called Snarf; #59 closed).
