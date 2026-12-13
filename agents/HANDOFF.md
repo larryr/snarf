@@ -16,7 +16,11 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** none. #74 merged 2026-12-12 as `3e5d5e8` (M0/M1 batch:
+- **Open PRs:** #95 (`grok/release-readme`: tarball README for binary users;
+  #59's LICENSE decision is still open). Larry (2026-12-13): Mac native
+  works, and Snarf/Paste use the Mac clipboard (#12 closed). #10 stays
+  open until the written checklist and top blockers exist. #74 merged
+  2026-12-12 as `3e5d5e8` (M0/M1 batch:
   clipboard, Sort/Kill/Exit/Zerox, `snarf FILE...`, exclusive host paths,
   `--help`/`--version`, input held during a load). It conflicted with later
   `main`; the merge kept tag wrap, `coldragwin`, Markdown, and Help.
