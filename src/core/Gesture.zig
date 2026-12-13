@@ -364,6 +364,7 @@ test "editor: chord toggle undoes within the gesture" {
     try h.ed.handleMouse(h.evAtChar(5, B1));
     try h.ed.handleMouse(h.evAtChar(5, B1 | B2));
     try h.expectText(" world");
+    try testing.expectEqual(@as(usize, 6), h.text.fr.nchars);
     try testing.expect(h.ed.gesture.chord_state == .cut);
 
     // Without releasing, switch to B1+B3 (Paste chord): this TOGGLES — it undoes
@@ -372,6 +373,7 @@ test "editor: chord toggle undoes within the gesture" {
     // the C's `textsetselect(t, q0, t->q1)` after `winundo`.
     try h.ed.handleMouse(h.evAtChar(5, B1 | B3));
     try h.expectText("hello world");
+    try testing.expectEqual(@as(usize, 11), h.text.fr.nchars); // frame, not only the buffer (#102)
     try testing.expect(h.ed.gesture.chord_state == .none);
     try testing.expectEqual(@as(usize, 0), h.text.q0); // sweep_q0
     try testing.expectEqual(@as(usize, 5), h.text.q1); // == undo Range.q1
