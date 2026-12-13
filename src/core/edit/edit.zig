@@ -68,7 +68,7 @@ fn runAll(x: *cmd.Ctx, ct: *Text, runes: []const u21) ast.Error!void {
     if (!x.elog.empty()) try x.elog.apply(ct); // elog.c: elogapply on the target body
     try ct.setSelect(ct.q0, ct.q1); // edit.c:132 textsetselect
     try ct.scrDraw(); // edit.c:133 textscrdraw (no-op when w==null)
-    if (ct.w) |w| try w.setTag1(); // edit.c:134 winsettag (windows only)
+    if (ct.w) |w| try w.setTag(); // edit.c:134 winsettag (windows only; every Zerox view)
 }
 
 /// Decode `command` to runes and guarantee the trailing `\n` `editcmd` needs
@@ -482,13 +482,13 @@ test "edit: builtin row" {
     try testing.expect(!builtins.exectab[ei].mark);
     // Phase 17 inserted Dump (exec.c:105) before Edit and Load (:114) after Get.
     try testing.expectEqualStrings("Dump", builtins.exectab[ei - 1].name);
-    // Phase 12b inserted Look (exec.c:116) and phase 13b Get (exec.c:109), so
-    // Edit's successor is now Get, exactly as exec.c:109 follows :106.
-    try testing.expectEqualStrings("Get", builtins.exectab[ei + 1].name);
-    // #88 inserted Help between Get and Load.
-    try testing.expectEqualStrings("Help", builtins.exectab[ei + 2].name);
-    try testing.expectEqualStrings("Load", builtins.exectab[ei + 3].name);
-    try testing.expectEqualStrings("Look", builtins.exectab[ei + 4].name);
+    // Exit (#13) follows Edit. Help (#88) sits between Get and Kill.
+    try testing.expectEqualStrings("Exit", builtins.exectab[ei + 1].name);
+    try testing.expectEqualStrings("Get", builtins.exectab[ei + 2].name);
+    try testing.expectEqualStrings("Help", builtins.exectab[ei + 3].name);
+    try testing.expectEqualStrings("Kill", builtins.exectab[ei + 4].name);
+    try testing.expectEqualStrings("Load", builtins.exectab[ei + 5].name);
+    try testing.expectEqualStrings("Look", builtins.exectab[ei + 6].name);
 
     // Inline-arg path: sweeping "Edit ,d" in the tag runs `,d` against the BODY.
     {

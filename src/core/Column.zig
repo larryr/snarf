@@ -14,7 +14,8 @@
 //! changes `coladd`'s geometry and the accept goldens pin it — the buggered
 //! fallback still fires when the clamped landing position can't fit.
 //! `coldragwin` lives in `core/dragwin.zig` and moves an existing window
-//! through `adopt` (the `w != nil` arm of `coladd`). `colsort` remains later.
+//! through `adopt` (the `w != nil` arm of `coladd`). `colsort` lives in
+//! `core/colsort.zig` (#13).
 //!
 //! Windows are individually HEAP-allocated (`allocator.create`) and stored as
 //! pointers so their addresses stay stable — a `Text`'s `SelectState` aliases
@@ -383,6 +384,9 @@ pub fn adopt(c: *Column, w: *Window, y_in: i32) Error!void {
     c.safe = true;
     if (buggered) try c.relayout(c.r);
 }
+
+/// `colsort` (cols.c:293-331), the `Sort` builtin (#13) — see `core/colsort.zig`.
+pub const sort = @import("colsort.zig").sort;
 
 /// `colwhich` (cols.c:558-580): the `Text` at `p` — the column tag, a window's
 /// tag (its collapsed `tagtop` or full tag rect), or its body — or `null` when

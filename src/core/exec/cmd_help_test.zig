@@ -294,7 +294,9 @@ test "help H-08: Help sits between Get and Load and does not mark" {
     const i = help_i orelse return error.HelpNotInTable;
     try testing.expect(i > 0 and i + 1 < builtins.exectab.len);
     try testing.expectEqualStrings("Get", builtins.exectab[i - 1].name);
-    try testing.expectEqualStrings("Load", builtins.exectab[i + 1].name);
+    // Kill (#13) sits between Help and Load.
+    try testing.expectEqualStrings("Kill", builtins.exectab[i + 1].name);
+    try testing.expectEqualStrings("Load", builtins.exectab[i + 2].name);
     try testing.expect(!builtins.exectab[i].mark);
 }
 
