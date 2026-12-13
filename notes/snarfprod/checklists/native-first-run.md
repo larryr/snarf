@@ -55,10 +55,10 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 | **Directory windows** | | | |
 | 8 | From the current directory, open `/`, then `dev/`, then `/mnt`, then `host/` and `snarf-self/` | `/` is the Mac root, so `dev/` is the Mac `/dev`. `/mnt` lists `host/` and `snarf-self/`. `host/` is the Mac root again. `snarf-self/` should list the editor's own windows | [x] `/`, `dev/`, `mnt/`, `host/` open. `snarf-self/` did nothing (#100) |
 | **Editing (in a `New` window)** | | | |
-| 9 | B2 (Option-click) on `New` in a column tag. Type a few lines | A scratch window appears, the pointer warps into it, and typing goes where the pointer is (point-to-type) | [ ] |
+| 9 | B2 (Option-click) on `New` in a column tag. Type a few lines | A scratch window appears, the pointer warps into it, and typing goes where the pointer is (point-to-type) | [x] new pane, typing lands there (2026-12-13) |
 | 10 | B1 double-click on a word, then on a line end, then inside `( … )` | Selects the word, then the line, then the bracketed text | [ ] |
 | **Execute and look** | | | |
-| 11 | Type `Look foo` in the tag and Option-click it | A search for `foo` in the body | [ ] |
+| 11 | Type `Look foo` in the tag and Option-click it | A search for `foo` in the body. A click on the word `Look` should be enough; sweeping all of `Look foo` is also a command | [x] works when `Look foo` is selected, then executed |
 | 12 | 2-finger click (B3) on a word that appears again lower down | The next match is selected **and the pointer warps to it** (`look.c:219`). Repeat to step through matches | [ ] |
 | 13 | Command-click (B3) on the same word | Same as step 12 (the alternative B3) | [ ] |
 | **Chords** | | | |
@@ -94,3 +94,4 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 - 2026-11-02: Binary renamed `snarf-native` to `snarf` (Larry; fix lands on the integration branch, next release picks it up). The v0.M0-dev.1 and v0.M0-dev.2 tarballs still ship `snarf-native`, so with those use `xattr -d com.apple.quarantine snarf-native devdraw`; from the next release on, use `xattr -d com.apple.quarantine snarf devdraw`.
 - 2026-12-13: Larry ran steps 1–5 on the Mac (`make install`, version from three directories, title `snarf`, two columns, B3 opens a file). No file arguments now open the shell's current directory (#98, `9071882`); he marked that working. `snarf /` still opens `/`.
 - 2026-12-13: Steps 6 and 7 pass. Put and Putall write the file. Dump, Exit, and Load restore the windows; `Load` is typed into the tag, as in acme. The frame size and the column and window sizes are not restored (#99). Step 8: `/dev` is the Mac `/dev`, `/mnt` lists `host/` and `snarf-self/`, `host/` is the Mac root, and clicking `snarf-self/` did nothing (#100, including whether the mount should be `/mnt/snarf`).
+- 2026-12-13: Step 9 passes (button 2 on `New`, typing lands in the new pane). Step 11 passes when `Look foo` is selected and then executed. A click on the word `Look` alone is still the Acme gesture and was not the one he used.
