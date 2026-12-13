@@ -16,7 +16,8 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** none. #95 merged 2026-12-13 as `1f528b4` (release tarball
+- **Open PRs:** #96 (`grok/bartflag`: `snarf -b` types into the window last
+  clicked). #95 merged 2026-12-13 as `1f528b4` (release tarball
   ships `packaging/README.md`; the missing-devdraw hint no longer says
   `zig build native`). #59 stays open for a LICENSE. Larry (2026-12-13): Mac native
   works, and Snarf/Paste use the Mac clipboard (#12 closed). #10 stays
