@@ -16,8 +16,9 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #98 (`grok/cwd-boot`: no file arguments opens the shell's
-  current directory, matching acme's `wdir`). #97 merged 2026-12-13 as `19606ca` (source is MIT,
+- **Open PRs:** none. #98 merged 2026-12-13 as `9071882` (no file arguments
+  open the shell's current directory). Larry marked that working on the
+  #10 checklist, along with steps 1–5. #97 merged 2026-12-13 as `19606ca` (source is MIT,
   copyright Larry Rau; an unmodified copy may be called Snarf; #59 closed).
   #96 merged 2026-12-13 as
   `a7ace83` (`snarf -b` types
