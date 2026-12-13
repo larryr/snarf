@@ -16,7 +16,8 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** none. #98 merged 2026-12-13 as `9071882` (no file arguments
+- **Open PRs:** #101 (`grok/monadnock-default`: monadnock is the default
+  scheme, ADR-0009). #98 merged 2026-12-13 as `9071882` (no file arguments
   open the shell's current directory). Larry marked that working on the
   #10 checklist, along with steps 1–5. #97 merged 2026-12-13 as `19606ca` (source is MIT,
   copyright Larry Rau; an unmodified copy may be called Snarf; #59 closed).
