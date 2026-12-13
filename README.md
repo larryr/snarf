@@ -29,7 +29,7 @@ plan9port devdraw. (Releases up to v0.M0-dev.2 named the binary `snarf-native`.)
 `snarf [-b] [-colors=NAME] [file ...]`: like acme, snarf opens a window for each file or
 directory named (relative names are taken from the current directory); a file that does not
 exist yet opens as an empty window under that name, and `Put` creates it. With no names it
-opens the `/` directory. `-b` types into the window you last clicked, instead of the one
+opens the current directory. `-b` types into the window you last clicked, instead of the one
 under the pointer (acme's `bartflag`).
 
 ### Snarf Palette Options
