@@ -16,8 +16,9 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #95 (`grok/release-readme`: tarball README for binary users;
-  #59's LICENSE decision is still open). Larry (2026-12-13): Mac native
+- **Open PRs:** none. #95 merged 2026-12-13 as `1f528b4` (release tarball
+  ships `packaging/README.md`; the missing-devdraw hint no longer says
+  `zig build native`). #59 stays open for a LICENSE. Larry (2026-12-13): Mac native
   works, and Snarf/Paste use the Mac clipboard (#12 closed). #10 stays
   open until the written checklist and top blockers exist. #74 merged
   2026-12-12 as `3e5d5e8` (M0/M1 batch:
