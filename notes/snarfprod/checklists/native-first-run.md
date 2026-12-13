@@ -59,7 +59,7 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 | 10 | B1 double-click on a word, then on a line end, then inside `( … )` | Selects the word, then the line, then the bracketed text. The bracket click is just after `(` or just before `)`, not outside the pair | [x] word, line, and a double-click on `()` `{}` `[]` `<>` selects the words inside. A snarfed line Pastes elsewhere |
 | **Execute and look** | | | |
 | 11 | Type `Look foo` in the tag and Option-click it | Selecting `Look foo` and executing it searches for `foo`. A click on the word `Look` alone searches for the body's selection, not the word typed after it (acme) | [x] selecting `Look foo` works. A click on `Look` uses the body selection: select a word, execute `Look`, and the next copy is highlighted |
-| 12 | 2-finger click (B3) on a word that appears again lower down | The next match is selected **and the pointer warps to it** (`look.c:219`). Repeat to step through matches | [ ] |
+| 12 | 2-finger click (B3) on a word that appears again lower down | The next match is selected **and the pointer warps to it** (`look.c:219`). Repeat to step through matches | [x] 2026-12-13 |
 | 13 | Command-click (B3) on the same word | Same as step 12 (the alternative B3) | [ ] |
 | **Chords** | | | |
 | 14 | Sweep text with a held click, then press **Option** | **Cut** | [ ] |
@@ -96,3 +96,4 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 - 2026-12-13: Steps 6 and 7 pass. Put and Putall write the file. Dump, Exit, and Load restore the windows; `Load` is typed into the tag, as in acme. The frame size and the column and window sizes are not restored (#99). Step 8: `/dev` is the Mac `/dev`, `/mnt` lists `host/` and `snarf-self/`, `host/` is the Mac root, and clicking `snarf-self/` did nothing (#100, including whether the mount should be `/mnt/snarf`).
 - 2026-12-13: Step 9 passes (button 2 on `New`, typing lands in the new pane). Step 11: selecting `Look foo` and executing it works. A button-2 click on the word `Look` alone, with the cursor in the body, does not search for `foo`. That matches acme: the click's argument is the body's selection. The words after `Look` count only when they are part of the executed selection. Selecting a word in the body and executing `Look` highlights the next copy.
 - 2026-12-13: Step 10, word and line double-click pass. Snarf of the highlighted line, then Paste at another cursor, copies it. A double-click just outside `(` `)` did nothing; the Acme click is on the bracket. Double-clicking `()` `{}` `[]` `<>` selects the words inside.
+- 2026-12-13: Step 12 passes. Button 3 on a word selects the next match and warps the pointer there.
