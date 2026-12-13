@@ -1,0 +1,16 @@
+Snarf
+Copyright 2026 Larry Rau
+
+The source code of Snarf is available under the MIT license in the file
+LICENSE.
+
+The name "Snarf" is not covered by that license. Larry Rau retains the name.
+The MIT license does not grant the right to call a modified version "Snarf",
+or to say that Larry Rau endorses a product.
+
+devdraw, included in the macOS release, is built from plan9port and is
+separate software under the MIT license:
+
+Copyright © 2021 Plan 9 Foundation
+Portions Copyright © 2001-2008 Russ Cox
+Portions Copyright © 2008-2009 Google Inc.
