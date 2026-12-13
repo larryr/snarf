@@ -64,8 +64,8 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 | **Chords** | | | |
 | 14 | Sweep text with a held click, then press **Option** | **Cut** | [x] 2026-12-13 |
 | 15 | Sweep, keep holding, press **Command** | **Paste** replaces the selection with the snarf buffer | [x] 2026-12-13 |
-| 16 | Sweep, hold, **Option then Command** | **Snarf** (copy). The text stays and the window stays clean | [ ] |
-| 17 | B1-select a word `foo`. Release. Option-click and **hold** on `Look`, then press **Control** | **2-1**: runs `Look foo` | [ ] |
+| 16 | Sweep, hold, **Option then Command** | **Snarf** (copy). The text stays and the window stays clean | [x] fail (#102): Option cuts; Command does not restore the text |
+| 17 | B1-select a word `foo`. Release. Option-click and **hold** on `Look`, then press **Control** | **2-1**: runs `Look foo` | [ ] he released Option before Control, so the chord had already ended |
 | 18 | 3-finger tap on a word | Unreliable for you with three-finger drag on (an earlier report). Note whether it ever registers as B2. It is not required | [ ] |
 | **Edit, undo, warp-back** | | | |
 | 19 | Execute `Edit ,s/a/A/g`, then `Edit ,x/A/ c/a/` | Substitutions apply (phase 10 Edit language) | [ ] |
@@ -97,4 +97,4 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 - 2026-12-13: Step 9 passes (button 2 on `New`, typing lands in the new pane). Step 11: selecting `Look foo` and executing it works. A button-2 click on the word `Look` alone, with the cursor in the body, does not search for `foo`. That matches acme: the click's argument is the body's selection. The words after `Look` count only when they are part of the executed selection. Selecting a word in the body and executing `Look` highlights the next copy.
 - 2026-12-13: Step 10, word and line double-click pass. Snarf of the highlighted line, then Paste at another cursor, copies it. A double-click just outside `(` `)` did nothing; the Acme click is on the bracket. Double-clicking `()` `{}` `[]` `<>` selects the words inside.
 - 2026-12-13: Step 12 passes. Button 3 on a word selects the next match and warps the pointer there. He has no 3-button mouse: Option-click is button 2 and Command-click is button 3, so step 13 is the same gesture and passes.
-- 2026-12-13: Steps 14 and 15 pass (held click, then Option is Cut; held click, then Command is Paste). Steps 16–18 not yet confirmed.
+- 2026-12-13: Steps 14 and 15 pass (held click, then Option is Cut; held click, then Command is Paste). Step 16 fails (#102): Option cuts, and Command does not put the text back; the highlight covers the rest of the text. Step 17 did nothing because Option was released before Control.
