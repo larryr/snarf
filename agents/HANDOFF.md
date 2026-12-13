@@ -16,8 +16,11 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #74 only (`snarfdev1/integration`, M0/M1 batch, open
-  since 2026-11-02, mergeable, not merged). #94 merged 2026-12-07 as
+- **Open PRs:** none. #74 merged 2026-12-12 as `3e5d5e8` (M0/M1 batch:
+  clipboard, Sort/Kill/Exit/Zerox, `snarf FILE...`, exclusive host paths,
+  `--help`/`--version`, input held during a load). It conflicted with later
+  `main`; the merge kept tag wrap, `coldragwin`, Markdown, and Help.
+  #94 merged 2026-12-07 as
   `e7c6c10` (window-tag box is `coldragwin`: move between columns, reorder,
   resize against the window above; clicks grow / pack / take the column).
   Window tags wrap (`a56a998` on `main`): `tagexpand` is on,
