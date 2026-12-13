@@ -49,8 +49,9 @@ schemes and exits.
 The snarf program is MIT, copyright 2026 Larry Rau. The `LICENSE` file in
 this directory is that text. The source is at https://github.com/larryr/snarf.
 
-The name Snarf is not part of that license. Larry Rau retains it. The MIT
-license does not grant the right to call a modified version Snarf.
+The name Snarf is not part of that license. Larry Rau retains it. An
+unmodified copy of the snarf source, or a build of it, may be called Snarf.
+A version with different code needs another name.
 
 `devdraw` on macOS is built from plan9port and remains under the MIT license
 of the Plan 9 Foundation, with portions copyright Russ Cox and Google Inc.

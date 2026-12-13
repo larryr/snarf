@@ -71,9 +71,11 @@ B2 execute, B3 look, the Edit language), but this build only gets bug fixes goin
 
 The source is MIT, copyright 2026 Larry Rau. See [`LICENSE`](LICENSE).
 
-The name Snarf is not part of that license. Larry Rau retains it. See
-[`NOTICE`](NOTICE). The macOS `devdraw` binary is plan9port, under its own
-MIT license, also noted there.
+The name Snarf is not part of that license. Larry Rau retains it. An
+unmodified copy of this source, or a build of it, may be called Snarf. A
+version with different code needs another name. See [`NOTICE`](NOTICE).
+The macOS `devdraw` binary is plan9port, under its own MIT license, also
+noted there.
 
 AI agents working in this repo: start with [`CLAUDE.md`](CLAUDE.md) (aliased as
 `AGENTS.md`), then read the cross-session memory at [`agents/HANDOFF.md`](agents/HANDOFF.md).
