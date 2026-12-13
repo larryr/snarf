@@ -15,16 +15,16 @@ fn pumpServer(ctx: *anyopaque) anyerror!void {
     _ = try s.poll();
 }
 
-/// R-P19-6: the default (sunapee) palette is in the frame — `w`'s tag back
+/// ADR-0009: the default (monadnock) palette is in the frame — `w`'s tag back
 /// (top-right corner), body back (bottom-right corner), and body scrollbar
 /// BORD edge (scrl.c:73-76: the strip's rightmost column is BORD everywhere).
-fn expectSunapee(hb: anytype, w: anytype) !void {
+fn expectMonadnock(hb: anytype, w: anytype) !void {
     const tr = w.tag.fr.r;
-    try testing.expectEqual(@as(u32, 0xEEEEFFFF), hb.pixelAt(@intCast(tr.max.x - 1), @intCast(tr.min.y)));
+    try testing.expectEqual(@as(u32, 0x1C2228FF), hb.pixelAt(@intCast(tr.max.x - 1), @intCast(tr.min.y)));
     const br = w.body.fr.r;
-    try testing.expectEqual(@as(u32, 0xFFF2E5FF), hb.pixelAt(@intCast(br.max.x - 1), @intCast(br.max.y - 1)));
+    try testing.expectEqual(@as(u32, 0x22201CFF), hb.pixelAt(@intCast(br.max.x - 1), @intCast(br.max.y - 1)));
     const sr = w.body.scrollr;
-    try testing.expectEqual(@as(u32, 0xA47F54FF), hb.pixelAt(@intCast(sr.max.x - 1), @intCast(sr.min.y)));
+    try testing.expectEqual(@as(u32, 0x7A7258FF), hb.pixelAt(@intCast(sr.max.x - 1), @intCast(sr.min.y)));
 }
 
 test "phase-2: red rectangle over 9P onto a headless display" {
@@ -545,7 +545,7 @@ test "phase-8: boot chrome scene — two windows, tags, scrollbars" {
 
     // Chrome spot-checks: row tag back (sunapee periwinkle) at (30,2); the
     // rule band below the row tag.
-    try testing.expectEqual(@as(u32, 0xEEEEFFFF), hb.pixelAt(30, 2));
+    try testing.expectEqual(@as(u32, 0x1C2228FF), hb.pixelAt(30, 2));
     const h: u32 = font.height; // 18
     try testing.expectEqual(@as(u32, 0x000000FF), hb.pixelAt(30, h)); // border band
     // Row tag literal in its File:
@@ -581,8 +581,8 @@ test "phase-8: boot chrome scene — two windows, tags, scrollbars" {
     try testing.expect(std.mem.indexOf(u8, w1.tag.file.buffer.read(0, w1.tag.file.buffer.len(), &tgbuf), " Undo") != null);
     try testing.expect(std.mem.indexOf(u8, win2.tag.file.buffer.read(0, win2.tag.file.buffer.len(), &tgbuf), " Undo") == null);
 
-    try expectSunapee(hb, w1);
-    try expectSunapee(hb, win2);
+    try expectMonadnock(hb, w1);
+    try expectMonadnock(hb, win2);
 
     // FROZEN-ACCEPT-8: full acme chrome — row tag, column tag+button, two
     // windows with tags/buttons/scrollbars, point-to-type edits in both.
@@ -594,9 +594,10 @@ test "phase-8: boot chrome scene — two windows, tags, scrollbars" {
     // tag band (y=[40,58)) — and nowhere else. Re-frozen 2026-07-20 (phase
     // 9d) before that for " Undo". Spot-checks above still hold (R-P2-7).
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0xfd8b232d77d1f0bd,
-    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
+    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectMonadnock.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
-    try testing.expectEqual(@as(u64, 0xf8f4719358d7ab), hb.hash());
+    // RE-FROZEN 2026-12-13 (ADR-0009): monadnock default; was 0xf8f4719358d7ab.
+    try testing.expectEqual(@as(u64, 0x9a122ffc41c3876f), hb.hash());
 }
 
 test "phase-9: B2 exec scene — snarf from tag, two-strike Del, neighbor grows" {
@@ -699,8 +700,8 @@ test "phase-9: B2 exec scene — snarf from tag, two-strike Del, neighbor grows"
     try testing.expect(!ed.warningsPending()); // the buffer is drained
     // The row has ONE column here, so "rightmost" is that column (util.c:98).
     try testing.expectEqual(col, errw.col.?);
-    try expectSunapee(hb, w1);
-    try expectSunapee(hb, errw);
+    try expectMonadnock(hb, w1);
+    try expectMonadnock(hb, errw);
 
     // FROZEN-ACCEPT-9: B2 exec scene — tag Snarf against the body selection,
     // live-tag Undo, two-strike Del, neighbor regrowth, AND (new in phase 12b)
@@ -708,9 +709,10 @@ test "phase-9: B2 exec scene — snarf from tag, two-strike Del, neighbor grows"
     // R-P12b-6; the previous hash was 0xb52b86b54d50d100 (phase 9 .. 12, when
     // `ed.warnings` was an invisible sink). Spot-checks immediately above.
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0x8ca565d7961f44cf,
-    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
+    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectMonadnock.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
-    try testing.expectEqual(@as(u64, 0xe5133a8176280d8), hb.hash());
+    // RE-FROZEN 2026-12-13 (ADR-0009): monadnock default; was 0xe5133a8176280d8.
+    try testing.expectEqual(@as(u64, 0x5c817b353e80bd4a), hb.hash());
 }
 
 test "phase-9: B3 look scene — click cycles occurrences with wraparound" {
@@ -875,8 +877,8 @@ test "phase-12b: +Errors scene — two-strike Del warning surfaces in the rightm
     try testing.expect(!errw.filemenu); // util.c:99
     try testing.expect(!ed.warningsPending()); // the buffer is drained
     try testing.expectEqual(c2, errw.col.?); // the RIGHTMOST column, not c1
-    try expectSunapee(hb, w1);
-    try expectSunapee(hb, errw);
+    try expectMonadnock(hb, w1);
+    try expectMonadnock(hb, errw);
 
     // FROZEN-ACCEPT-12B: two-column scene, a two-strike Del warning on a
     // window in column 0, drained by frameEnd into a `+Errors` window minted
@@ -889,11 +891,12 @@ test "phase-12b: +Errors scene — two-strike Del warning surfaces in the rightm
     // suppressed, the re-rendered frame differs in exactly 212 pixels, all
     // within rows [40,57] — w1's tag band (y=[40,58)) — and nowhere else.
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0x86a3f4679b1b8d21,
-    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
+    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectMonadnock.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
     // RE-FROZEN 2026-11-29: the placeholder window's tag wraps to two lines
     // (`wintaglines`), so the +Errors window below it sits lower.
-    try testing.expectEqual(@as(u64, 0x8f8808a0a0083559), hb.hash());
+    // RE-FROZEN 2026-12-13 (ADR-0009): monadnock default; was 0x8f8808a0a0083559.
+    try testing.expectEqual(@as(u64, 0xa649dd5cbbfae00c), hb.hash());
 }
 
 test "phase-10: served tree scene (T15)" {
@@ -1087,19 +1090,20 @@ test "phase-10: Edit via B2 scene — s-global, one undo, live tag" {
         w.body.file.buffer.read(0, w.body.file.buffer.len(), &rbuf),
     );
     try ed.frameEnd(d);
-    try expectSunapee(hb, w);
+    try expectMonadnock(hb, w);
 
     // FROZEN-ACCEPT-10: the Edit-language scene — swept Edit s-global, live-tag
     // Undo appearing, single-step whole-transaction undo. NEW freeze (R-P2-7).
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0xe9014ecfa82cbc4b,
-    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
+    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectMonadnock.
     // RE-FROZEN 2026-10-31 (#57): 0x2e5d14f8ee16c0be had frozen the BUG — the
     // body still painted "X one/X two/X three" after the Undo (the buffer was
     // undone, the frame was not). Undo now mirrors each edit into the frame via
     // textdelete/textinsert (file.c:233-234, :247-248), so the body paints
     // "b one/b two/b three" with the same selection; verified from a PPM dump.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
-    try testing.expectEqual(@as(u64, 0xc04011acea84229b), hb.hash());
+    // RE-FROZEN 2026-12-13 (ADR-0009): monadnock default; was 0xc04011acea84229b.
+    try testing.expectEqual(@as(u64, 0xde4e3e0f5d0aad9b), hb.hash());
 }
 
 // ===========================================================================
@@ -1339,8 +1343,8 @@ test "phase-13b: acme boot — two columns, the root directory window rightmost 
     try testing.expectEqualStrings("/ Del Snarf Get | Look ", w.tag.file.buffer.read(0, w.tag.file.buffer.len(), &tbuf));
 
     // Row-tag back at the top-left corner (Chrome's standing pin, sunapee).
-    try testing.expectEqual(@as(u32, 0xEEEEFFFF), hb.pixelAt(30, 2));
-    try expectSunapee(hb, w);
+    try testing.expectEqual(@as(u32, 0x1C2228FF), hb.pixelAt(30, 2));
+    try expectMonadnock(hb, w);
 
     // The right column's body drew SOME ink — proves the dir load reached the
     // real draw pipeline (blit), not just the Text/File model underneath it.
@@ -1352,7 +1356,7 @@ test "phase-13b: acme boot — two columns, the root directory window rightmost 
     while (y < y_max and !any_ink) : (y += 1) {
         var x: u32 = x_min;
         while (x < x_max) : (x += 1) {
-            if (hb.pixelAt(x, y) == 0x000000FF) {
+            if (hb.pixelAt(x, y) == 0xE6E2D6FF) {
                 any_ink = true;
                 break;
             }
@@ -1366,9 +1370,10 @@ test "phase-13b: acme boot — two columns, the root directory window rightmost 
     // 2026-09-14 from a spot-check-verified render (R-P2-7); re-freeze ONLY
     // with orchestrator sign-off.
     // RE-FROZEN 2026-10-26 (phase 19, R-P19-6): sunapee default; was 0x35f686fc5162d2cf,
-    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectSunapee.
+    // which `Palette.acme` still reproduces byte-exact. Spot-checks: expectMonadnock.
     // RE-FROZEN 2026-11-21 (#88): the root tag paints `Help` after `Exit`.
-    try testing.expectEqual(@as(u64, 0x355bb95d515d1485), hb.hash());
+    // RE-FROZEN 2026-12-13 (ADR-0009): monadnock default; was 0x355bb95d515d1485.
+    try testing.expectEqual(@as(u64, 0x31c0bba711abeb19), hb.hash());
 }
 
 test {

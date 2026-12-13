@@ -40,9 +40,9 @@ always uses the default.
 
 | Name | Scheme | body / tag |
 |------|--------|------------|
-| `sunapee` | **default** — manila-paper body, periwinkle tag | `#FFF2E5` / `#EEEEFF` |
+| `monadnock` | **default** — dark: light text on near-black | `#22201C` / `#1C2228` |
+| `sunapee` | manila-paper body, periwinkle tag | `#FFF2E5` / `#EEEEFF` |
 | `whiteface` | rio's greys: white body, pale blue-green tag | `#FFFFFF` / `#E7FAFA` |
-| `monadnock` | dark: light text on near-black | `#22201C` / `#1C2228` |
 | `acme` | the original acme palette, byte-exact | `#FFFFEA` / `#EAFFFF` |
 
 Full token tables, contrast math, and the history (no, Pike never explained the yellow):
