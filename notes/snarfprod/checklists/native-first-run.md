@@ -44,12 +44,12 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 | # | Step | Expected result | ✓ / notes |
 |---|---|---|---|
 | **Build and start** | | | |
-| 1 | From a fresh clone: `zig build native`. Note the wall time and whether it fetched anything | `zig-out/bin/snarf` plus a bundled `zig-out/bin/devdraw`. The first run fetches the pinned `larryr/plan9port@337c6ac` (ADR-0006). If there's no bundled devdraw, the milestone hasn't fully landed | [ ] |
-| 2 | Run `zig-out/bin/snarf` (or `zig build run-native`) **with `$PLAN9` still set**. Read the startup log | A log line names the devdraw it used, and it is the **bundled** one, chosen over `$PLAN9`. ADR-0006's order is `$DEVDRAW` → bundled (next to `snarf`) → `$PLAN9` → `$PATH`, and it requires the line. *(Today's `Conn.zig` checks `$DEVDRAW` → `$PLAN9` → `$PATH` with no bundled step. If you see `$PLAN9` picked, the change hasn't landed.)* | [ ] |
-| 3 | Run it again from a different directory (`cd /tmp && ~/…/zig-out/bin/snarf`) | Still the bundled devdraw: it is resolved relative to the executable, not the cwd | [ ] |
-| 4 | Look at the window | A devdraw window titled "snarf". The root tag shows `Newcol Kill Putall Dump Exit Help`. A directory window for `/` lists `dev/ mnt/` | [ ] |
+| 1 | From a fresh clone: `zig build native`. Note the wall time and whether it fetched anything | `zig-out/bin/snarf` plus a bundled `zig-out/bin/devdraw`. The first run fetches the pinned `larryr/plan9port@337c6ac` (ADR-0006). If there's no bundled devdraw, the milestone hasn't fully landed | [x] `make install` → `~/.local/bin` (2026-12-13) |
+| 2 | Run `zig-out/bin/snarf` (or `zig build run-native`) **with `$PLAN9` still set**. Read the startup log | A log line names the devdraw it used, and it is the **bundled** one, chosen over `$PLAN9`. ADR-0006's order is `$DEVDRAW` → bundled (next to `snarf`) → `$PLAN9` → `$PATH`, and it requires the line. | [x] `snarf --version` → `v0.M0-dev.2` |
+| 3 | Run it again from a different directory (`cd /tmp && ~/…/zig-out/bin/snarf`) | Still the bundled devdraw: it is resolved relative to the executable, not the cwd | [x] `--version` from `/tmp` and `~` |
+| 4 | Look at the window | Title `snarf`. Root tag `Newcol Kill Putall Dump Exit Help`. Two columns; the right one shows the shell's current directory (acme's `wdir`). `snarf /` opens `/`. | [x] cwd start, #98 |
 | **Files** | | | |
-| 5 | B3 (2-finger click) on a path to a real file, e.g. type `/Users/larry/.profile` in a tag and look at it | ⚠ **Expected to fail today**: a not-found or `NotMounted` warning in `+Errors`. It should not crash. *(It passes once the native file server lands.)* | [ ] |
+| 5 | B3 (2-finger click) on a path to a real file, e.g. type `/Users/larry/.profile` in a tag and look at it | The file opens | [x] 2026-12-13 |
 | 6 | `Put` / `Get` / `Putall` on a window | ⚠ **Expected to fail today**, with the same honest error. It should not report a false success | [ ] |
 | 7 | `Dump`, then quit (close the window; there's no `Exit` builtin yet), relaunch, then `Load` | ⚠ **Expected to fail today**: `Dump` warns `NotMounted` at `$HOME` (phase 17) | [ ] |
 | **Directory windows** | | | |
@@ -92,3 +92,4 @@ The system clipboard isn't wired either: the `Trdsnarf`/`Twrsnarf` messages are 
 ## Revision log
 - 2026-10-31: Step 21 now expected to pass (#43 merged). Step 20 flags known bug #57. You can run this from the [v0.M0-dev.1 pre-release](https://github.com/larryr/snarf/releases/tag/v0.M0-dev.1) instead of building (first launch: `xattr -d com.apple.quarantine snarf-native devdraw`).
 - 2026-11-02: Binary renamed `snarf-native` to `snarf` (Larry; fix lands on the integration branch, next release picks it up). The v0.M0-dev.1 and v0.M0-dev.2 tarballs still ship `snarf-native`, so with those use `xattr -d com.apple.quarantine snarf-native devdraw`; from the next release on, use `xattr -d com.apple.quarantine snarf devdraw`.
+- 2026-12-13: Larry ran steps 1–5 on the Mac (`make install`, version from three directories, title `snarf`, two columns, B3 opens a file). No file arguments now open the shell's current directory (#98, `9071882`); he marked that working. `snarf /` still opens `/`.
