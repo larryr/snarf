@@ -16,8 +16,9 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #97 (`grok/mit-license`: source is MIT, copyright Larry Rau;
-  `NOTICE` keeps the Snarf name; closes #59). #96 merged 2026-12-13 as
+- **Open PRs:** none. #97 merged 2026-12-13 as `19606ca` (source is MIT,
+  copyright Larry Rau; an unmodified copy may be called Snarf; #59 closed).
+  #96 merged 2026-12-13 as
   `a7ace83` (`snarf -b` types
   into the window last clicked; Help lists every startup flag). #95 merged
   2026-12-13 as `1f528b4` (release tarball
