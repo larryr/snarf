@@ -265,6 +265,9 @@ test "help H-06: the sheet's macOS and Linux chords" {
         "Cut",
         "Paste",
         "Snarf",
+        "-b",
+        "-colors=NAME",
+        "--version",
         "Esc selects what you just typed",
         "does not do that yet",
     };

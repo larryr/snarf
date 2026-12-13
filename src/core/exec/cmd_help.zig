@@ -59,6 +59,19 @@ pub const text: []const u8 =
     \\Browser
     \\  Alt is B2. Ctrl, or Cmd on a Mac, is B3.
     \\
+    \\Flags
+    \\  snarf [-b] [-colors=NAME] [file ...]
+    \\  -b            type into the window last clicked, not the one under
+    \\                the pointer
+    \\  -colors=NAME  acme, monadnock, sunapee, or whiteface. sunapee is the
+    \\                default
+    \\  -h, --help    print this and exit
+    \\  --version     print the version and exit
+    \\  --            end of flags. Later arguments are files, even ones that
+    \\                start with -
+    \\  Each named file or directory opens a window. A name that does not
+    \\  exist yet opens as an empty window. With no names, snarf opens /.
+    \\
     \\Commands (point at the word and press B2)
     \\  Put       write the window to its file
     \\  Get       replace the window with the file

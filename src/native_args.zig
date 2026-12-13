@@ -38,7 +38,7 @@ pub const usage =
     \\named (a missing file gets an empty window with that name).
     \\
     \\  -b            type into the window last clicked, not the one under the pointer
-    \\  -colors=NAME  color scheme: acme, monadnock, sunapee or whiteface
+    \\  -colors=NAME  color scheme: acme, monadnock, sunapee (default), or whiteface
     \\  --help, -h    print this and exit
     \\  --version     print the version and exit
     \\  --            end of flags; every later argument is a file
