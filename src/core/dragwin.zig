@@ -76,6 +76,7 @@ pub fn step(ed: *Editor, d: *Drag, ev: MouseEvent) Column.Error!bool {
         },
         .painted => {
             if (w.col) |wc| ed.activecol = wc;
+            ed.barttext = &w.body; // acme.c:636-637
             ed.needs_flush = true;
         },
     }

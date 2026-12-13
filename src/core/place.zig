@@ -94,6 +94,7 @@ pub fn mintWindow(ed: *Editor, c: *Column, y: i32, name: []const u8) Text.Error!
     try w.tag.setSelect(nc, nc);
     try w.body.fill();
     try w.tag.fill();
+    ed.barttext = &w.body; // cols.c:156
     return w;
 }
 

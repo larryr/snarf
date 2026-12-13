@@ -189,6 +189,7 @@ pub fn main(init: std.process.Init) !void {
     // devdraw (so a live peer still gets the image frees).
     defer shutdown(a);
     try boot(gpa, init.io, a, pal, "/", cwd.path, cmdline.files);
+    a.editor.bart = native_args.bartFlag(cmdline.flags); // acme.c:83-84
     // R-P17-5 / PM Q6: the native `$home` is the real `$HOME` (acme.c:136),
     // null when unset. It resolves through the root mount, so `Dump` writes
     // `$HOME/acme.dump` on the real disk.
