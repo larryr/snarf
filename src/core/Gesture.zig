@@ -185,6 +185,9 @@ pub fn handleMouse(g: *Gesture, ed: *Editor, ev: MouseEvent) !void {
     // (3) Resolve the Text (and region) under the pointer.
     const hit = hitTest(ed, pt) orelse return;
     const t = hit.text;
+    // acme.c:593-602: a button down records this text as `barttext`. A later
+    // coldragwin release replaces it with the window body.
+    if (b != 0) ed.barttext = t;
 
     // (4) Wheel notch (acme.c:618-629): scroll the Text under the pointer via a
     // synthetic Kscrollone rune — NO focus change, NO run break, NO gesture. The

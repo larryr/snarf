@@ -82,6 +82,11 @@ row: ?*Row = null,
 /// from `focus` (Snarf reassigns `argtext`, exec.c:1013; a B3 search hit sets
 /// `seltext`, look.c:375/427).
 focus: ?*Text = null,
+/// acme's `-b` (`bartflag`, acme.c:83). When set, keys go to `barttext`.
+bart: bool = false,
+/// The text of the last button press (acme.c:602), or a new window's body
+/// (cols.c:156). `rowtype` uses it only when `bart` is set.
+barttext: ?*Text = null,
 /// acme's `seltext` (acme.c:657; look.c:96): the last B1-selected Text — the
 /// command's default target that `execute` marks and routes to (exec.c:236-244);
 /// a search hit also sets it (look.c:375/427). Written by the B1 press (9d),
@@ -282,6 +287,9 @@ pub fn dropTextRefs(ed: *Editor, w: *Window) void {
         }
     }
     ed.gesture.dropTextRefs(tag, body); // `gesture_text` moved to Gesture.zig
+    if (ed.barttext) |t| {
+        if (t == tag or t == body) ed.barttext = null; // text.c:116
+    }
     if (ed.mousew == w) ed.mousew = null; // restoremouse's saved pop-up (#9)
     Load.dropWindow(ed, w); // and any load still filling this window (13b)
     Put.dropWindow(ed, w); // a Put outlives its window (R-P17-1)
@@ -323,8 +331,8 @@ pub fn hitTest(ed: *Editor, p: Point) ?Gesture.Hit {
 /// POINT-TO-TYPE (R-P8-9, `rowtype` rows.c:279-282): keys go to the Text UNDER
 /// THE POINTER, not a sticky focus — this is acme's default. `focus` (then the
 /// fallback `text`) is used only when the pointer is over no Text (`rowwhich` →
-/// nil). NOTE: acme's `-b` variant instead types into `barttext` (the last
-/// button-2/3 text); we implement the default. Keys only edit when idle — a live
+/// nil). With `-b` (`ed.bart`), keys go to `barttext` instead (rows.c:279-280).
+/// Keys only edit when idle — a live
 /// B1 drag owns the gesture, so keys mid-sweep are FLAG-dropped (text.c: keyboard
 /// and mouse threads interlock on `row.lk`). While a window load is in flight
 /// the key waits for it (`heldinput`, #83): acme's `textload` holds `row.lk`.
@@ -341,10 +349,15 @@ pub fn keyNow(ed: *Editor, r: u21) !void {
     // still forgets a saved pop-up (#9).
     restoremouse.clear(ed);
     if (ed.gesture.mouse_state != .idle) return; // FLAG: keys during a gesture are dropped
-    const t = if (ed.hitTest(ed.gesture.mouse_pt)) |hit|
+    const t = if (ed.bart)
+        (ed.barttext orelse return)
+    else if (ed.hitTest(ed.gesture.mouse_pt)) |hit|
         hit.text
     else
         (ed.focus orelse ed.text orelse return);
+    // rows.c:283: a key with the pointer in that text's tag button does not type.
+    const mp = ed.gesture.mouse_pt;
+    if (t.what == .tag and Gesture.ptInRect(t.scrollr, mp.x, mp.y)) return;
     // acme.c:486-488: typing claims the active column — but "scrolling doesn't
     // change activecol", so the three arrow/paging runes the C names are excluded.
     if (r != typing.Kdown and r != typing.Kleft and r != typing.Kright) {
@@ -762,6 +775,26 @@ test "editor: keyboard follows the pointer (acme point-to-type)" {
     const t1 = try TwoWin.text(&h.w1.body);
     defer testing.allocator.free(t1);
     try testing.expect(t1[0] != 'Z'); // the focused window is untouched
+}
+
+test "editor: -b types into the window last clicked, not the one under the pointer" {
+    const h = try TwoWin.init();
+    defer h.deinit();
+    const ed = &h.ed;
+    ed.bart = true;
+    try h.w1.body.setSelect(0, 0);
+    try h.w2.body.setSelect(0, 0);
+    const p1 = center(h.w1.body.fr.r);
+    try ed.handleMouse(mev(p1.x, p1.y, B1));
+    try ed.handleMouse(mev(p1.x, p1.y, 0));
+    ed.gesture.mouse_pt = center(h.w2.body.fr.r);
+    try ed.handleKey('Q');
+    const t1 = try TwoWin.text(&h.w1.body);
+    defer testing.allocator.free(t1);
+    try testing.expect(std.mem.indexOfScalar(u8, t1, 'Q') != null);
+    const t2 = try TwoWin.text(&h.w2.body);
+    defer testing.allocator.free(t2);
+    try testing.expect(std.mem.indexOfScalar(u8, t2, 'Q') == null);
 }
 
 test "editor: tag typing edits the tag File" {

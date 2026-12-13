@@ -16,6 +16,12 @@ const std = @import("std");
 /// first one present wins.
 pub const Info = enum { help, version };
 
+/// acme's `-b` (acme.c:83-84): `bartflag`. Typing goes to `barttext`.
+pub fn bartFlag(flags: []const []const u8) bool {
+    for (flags) |f| if (std.mem.eql(u8, f, "-b")) return true;
+    return false;
+}
+
 pub fn infoFlag(flags: []const []const u8) ?Info {
     for (flags) |f| {
         if (std.mem.eql(u8, f, "--help") or std.mem.eql(u8, f, "-h")) return .help;
@@ -26,12 +32,13 @@ pub fn infoFlag(flags: []const []const u8) ?Info {
 
 /// The `--help` text (stdout). acme's own usage line is acme.c:118-121.
 pub const usage =
-    \\usage: snarf [-colors=NAME] [file ...]
+    \\usage: snarf [-b] [-colors=NAME] [file ...]
     \\
     \\Snarf, a port of Plan 9 acme. Opens a window for each file or directory
     \\named (a missing file gets an empty window with that name).
     \\
-    \\  -colors=NAME  color scheme: acme, monadnock, sunapee or whiteface
+    \\  -b            type into the window last clicked, not the one under the pointer
+    \\  -colors=NAME  color scheme: acme, monadnock, sunapee (default), or whiteface
     \\  --help, -h    print this and exit
     \\  --version     print the version and exit
     \\  --            end of flags; every later argument is a file
@@ -128,6 +135,14 @@ test "native_args: relative names root at the working directory (acme.c:293-294)
     const r2 = try absolute(a, "/home/u", "/etc/hosts");
     defer a.free(r2);
     try testing.expectEqualStrings("/etc/hosts", r2);
+}
+
+test "native_args: -b is the bart flag and is not a file" {
+    try testing.expect(bartFlag(split(&.{"-b"}).flags));
+    try testing.expect(bartFlag(split(&.{ "-colors=acme", "-b", "a.c" }).flags));
+    try testing.expect(!bartFlag(split(&.{"a.c"}).flags));
+    try testing.expect(!bartFlag(split(&.{ "--", "-b" }).flags));
+    try testing.expectEqualStrings("a.c", split(&.{ "-b", "a.c" }).files[0]);
 }
 
 test "native_args: --help/-h and --version are found among the flags only (#77)" {

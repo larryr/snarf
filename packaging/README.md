@@ -33,14 +33,14 @@ Startup prints which one it chose.
 ## Running
 
 ```
-snarf [-colors=NAME] [file ...]
+snarf [-b] [-colors=NAME] [file ...]
 ```
 
 Each file or directory gets a window. A name that does not exist yet opens
 as an empty window, and Put creates it. Relative names are taken from the
 current directory. With no names, snarf opens `/`.
 
-`snarf -h` prints a short help line. `snarf --version` prints the build.
+`snarf -b` types into the window you last clicked, instead of the one under the pointer. `snarf -h` prints a short help line. `snarf --version` prints the build.
 `snarf -colors=NAME` picks a color scheme; an unknown name lists the
 schemes and exits.
 
