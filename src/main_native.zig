@@ -177,7 +177,8 @@ pub fn main(init: std.process.Init) !void {
     }) catch |e| {
         std.debug.print(
             \\snarf: cannot start devdraw ({t}).
-            \\  Run `zig build native` to build the bundled devdraw (macOS), or set $DEVDRAW to a devdraw binary, or $PLAN9 to a plan9port tree.
+            \\  macOS: keep devdraw next to snarf, or set $DEVDRAW to a devdraw binary.
+            \\  Linux: install plan9port and set $PLAN9, or set $DEVDRAW to a devdraw binary.
             \\
         , .{e});
         return e;
