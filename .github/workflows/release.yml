@@ -51,13 +51,16 @@ jobs:
           mkdir -p "dist/$name"
           cp zig-out/bin/snarf "dist/$name/"
           if [ -x zig-out/bin/devdraw ]; then cp zig-out/bin/devdraw "dist/$name/"; fi
-          cp LICENSE* README* "dist/$name/" 2>/dev/null || true
+          # Binary users get packaging/README.md, not the repo README (issue #59).
+          cp packaging/README.md "dist/$name/README.md"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           # The tarball must hold an executable `snarf` (and, on macOS, the
           # bundled `devdraw` next to it).
           listing="$(tar -tvzf "dist/$name.tar.gz")"
           echo "$listing"
           echo "$listing" | grep -Eq "^-..x.* $name/snarf$"
+          echo "$listing" | grep -q " $name/README.md$"
+          if echo "$listing" | grep -q "README-"; then echo "stale repo README in tarball"; exit 1; fi
           if [ "$RUNNER_OS" = macOS ]; then echo "$listing" | grep -Eq "^-..x.* $name/devdraw$"; fi
           if echo "$listing" | grep -q "snarf-native"; then echo "stale snarf-native in tarball"; exit 1; fi
           (cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256")
