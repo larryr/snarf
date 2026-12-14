@@ -114,7 +114,7 @@ pub const acme: Palette = .{
     .rule = 0x000000FF, // display->black cols.c:45
 };
 
-pub const default: *const Palette = &sunapee;
+pub const default: *const Palette = &monadnock; // ADR-0009
 
 /// The selectable names, sorted.
 pub const names = [_][]const u8{ "acme", "monadnock", "sunapee", "whiteface" };
@@ -172,7 +172,7 @@ fn mix(c1: u32) u32 {
     return out;
 }
 
-test "palette: fromName resolves the four names, default is sunapee" {
+test "palette: fromName resolves the four names, default is monadnock" {
     for (names) |n| try testing.expect(fromName(n) != null);
     try testing.expectEqual(&acme, fromName("acme").?);
     try testing.expectEqual(&sunapee, fromName("sunapee").?);
@@ -181,7 +181,7 @@ test "palette: fromName resolves the four names, default is sunapee" {
     try testing.expect(fromName("bogus") == null);
     try testing.expect(fromName("") == null);
     try testing.expect(fromName("Acme") == null);
-    try testing.expectEqual(&sunapee, default);
+    try testing.expectEqual(&monadnock, default);
     for (names[1..], 0..) |n, i| try testing.expect(std.mem.lessThan(u8, names[i], n));
     try testing.expectEqual(names.len, table.len);
 }

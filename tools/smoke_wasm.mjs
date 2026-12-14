@@ -172,10 +172,10 @@ check("dirty rect covers the full display", () =>
 check("blit ptr + fbW*fbH*4 <= memory size", () =>
   last ? last.ptr + last.fbW * last.fbH * 4 <= memory.buffer.byteLength : "pending");
 
-check("pixel (0,0) is the row-tag sunapee periwinkle (0xEEEEFF)", () => {
+check("pixel (0,0) is the row-tag monadnock slate (0x1C2228)", () => {
   if (!last) return "pending";
   const p = pixelAt(last.ptr, last.fbW, 0, 0);
-  return p.r === 238 && p.g === 238 && p.b === 255;
+  return p.r === 0x1c && p.g === 0x22 && p.b === 0x28;
 });
 
 // Phase 13b boot layout (acme.c:242-260): TWO columns, the left one EMPTY and
@@ -199,16 +199,22 @@ const BODY_PT = { x: 560, y: 66 }; // inside the right window's FIRST body line
 const COLTAG_PT = { x: 400, y: 28 };   // inside the left column tag, past its text
 const COLTAG_WORD_X = 368;             // 2nd rune of a word typed at the caret
 
-function bodyInk(b) {
+// Monadnock draws light ink on a dark body (Palette.monadnock body_text
+// 0xE6E2D6). A black-pixel count only saw sunapee's ink.
+function lightInk(b, x0, x1, y0, y1) {
   if (!b) return -1;
   let n = 0;
-  for (let y = BODY_Y0; y < BODY_Y1; y++) {
-    for (let x = BODY_X0; x < BODY_X1; x++) {
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
       const p = pixelAt(b.ptr, b.fbW, x, y);
-      if (p.r === 0 && p.g === 0 && p.b === 0) n++;
+      if (p.r + p.g + p.b >= 400) n++;
     }
   }
   return n;
+}
+
+function bodyInk(b) {
+  return lightInk(b, BODY_X0, BODY_X1, BODY_Y0, BODY_Y1);
 }
 
 // Let the boot directory load finish: it is an `Editor.loads` job advanced ONE
@@ -258,11 +264,11 @@ check("resize blit covers the full new display", () => {
   return b.x === 0 && b.y === 0 && b.w === RESIZE_W && b.h === RESIZE_H;
 });
 
-check("resized display still draws the row-tag periwinkle at (0,0)", () => {
+check("resized display still draws the row-tag slate at (0,0)", () => {
   const b = afterResize.find((x) => x.fbW === RESIZE_W && x.fbH === RESIZE_H);
   if (!b) return false;
   const p = pixelAt(b.ptr, b.fbW, 0, 0);
-  return p.r === 238 && p.g === 238 && p.b === 255;
+  return p.r === 0x1c && p.g === 0x22 && p.b === 0x28;
 });
 
 let pumpTrapped = false;
@@ -741,15 +747,7 @@ check(`opfs: web/opfs.js mirror is FS_OP_VERSION ${FS_OP_VERSION} with 9 ops / 9
     step(40);
   }
   function inkIn(b, x0, x1, y0, y1) {
-    if (!b) return -1;
-    let n = 0;
-    for (let y = y0; y < y1; y++) {
-      for (let x = x0; x < x1; x++) {
-        const p = pixelAt(b.ptr, b.fbW, x, y);
-        if (p.r === 0 && p.g === 0 && p.b === 0) n++;
-      }
-    }
-    return n;
+    return lightInk(b, x0, x1, y0, y1);
   }
 
   look(560, 66); // `mnt/` in the `/` listing: a namespace directory

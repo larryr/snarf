@@ -1,6 +1,6 @@
 # ADR-0007 — Snarf's own color schemes, selectable with `-colors=name`
 
-Status: **Accepted (2026-10-26, Larry's direction in session) · implementation: phase 19
+Status: **Accepted (2026-10-26, Larry's direction in session) · Superseded in part by ADR-0009 (the default scheme) — see there** · implementation: phase 19
 (agents/contracts/phase19-colors.md)** · Supersedes: nothing — this is a new decision. The
 port's prior practice of carrying acme's palette verbatim was fidelity convention
 (`Chrome.zig`'s DIVERGENCE comments), not an ADR. Related: ADR-0003 (all drawing stays

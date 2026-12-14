@@ -63,7 +63,7 @@ pub const text: []const u8 =
     \\  snarf [-b] [-colors=NAME] [file ...]
     \\  -b            type into the window last clicked, not the one under
     \\                the pointer
-    \\  -colors=NAME  acme, monadnock, sunapee, or whiteface. sunapee is the
+    \\  -colors=NAME  acme, monadnock, sunapee, or whiteface. monadnock is the
     \\                default
     \\  -h, --help    print this and exit
     \\  --version     print the version and exit
