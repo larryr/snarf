@@ -12,9 +12,11 @@
 const std = @import("std");
 const draw = @import("draw");
 const Text = @import("text/Text.zig");
+const File = @import("File.zig");
 const Editor = @import("Editor.zig");
 const Gesture = @import("Gesture.zig");
 const exec = @import("exec/exec.zig");
+const wintag = @import("wintag.zig");
 const look = @import("look.zig");
 const markdown = @import("markdown/markdown.zig");
 const restoremouse = @import("restoremouse.zig");
@@ -234,7 +236,7 @@ fn chordStep(g: *Gesture, ed: *Editor, t: *Text, ev: MouseEvent) !void {
         }
         if (b & B2 != 0) { // 1-2 chord == Cut (text.c:1072-1080)
             if (g.chord_state == .paste) {
-                const r = try t.file.undo(); // text.c:1074 winundo
+                const r = try chordUndo(ed, t); // text.c:1074 winundo
                 try t.setSelect(g.sweep_q0, if (r) |rr| rr.q1 else g.sweep_q0); // text.c:1075
                 g.chord_state = .none; // text.c:1076
             } else if (g.chord_state != .cut) {
@@ -243,7 +245,7 @@ fn chordStep(g: *Gesture, ed: *Editor, t: *Text, ev: MouseEvent) !void {
             }
         } else { // b & B3 == 1-3 chord == Paste (text.c:1081-1090)
             if (g.chord_state == .cut) {
-                const r = try t.file.undo(); // text.c:1083 winundo
+                const r = try chordUndo(ed, t); // text.c:1083 winundo
                 try t.setSelect(g.sweep_q0, if (r) |rr| rr.q1 else g.sweep_q0); // text.c:1084
                 g.chord_state = .none; // text.c:1085
             } else if (g.chord_state != .paste) {
@@ -257,3 +259,33 @@ fn chordStep(g: *Gesture, ed: *Editor, t: *Text, ev: MouseEvent) !void {
     }
     g.chord_buttons = b; // text.c:1066/1095 advance the edge tracker
 }
+
+/// `winundo` (wind.c:351-372) for a chord toggle. `File.undo` rewrites only the
+/// buffer; the frame kept the cut glyphs (#102). `fileundo` tells every view
+/// with `tofile=FALSE` (file.c:233-234, :247-248), then the window's dirty bit
+/// and tag follow (wind.c:363-372).
+fn chordUndo(ed: *Editor, t: *Text) !?File.Range {
+    const f = t.file;
+    const one = [_]*Text{t};
+    const views: []const *Text = if (f.shared()) f.texts.items else &one;
+    const r = try f.undoView(true, ChordView{ .texts = views });
+    if (t.w) |w| {
+        for (views) |u| if (u.w) |v| {
+            v.dirty = (f.seq != v.putseq); // wind.c:366
+        };
+        try wintag.setTagCommit(ed, w); // wind.c:372
+    }
+    return r;
+}
+
+/// The `f->text[]` loop inside `fileundo`, bound to the chord's views.
+const ChordView = struct {
+    texts: []const *Text,
+
+    pub fn deleted(v: ChordView, p0: usize, p1: usize) Text.Error!void {
+        for (v.texts) |u| try u.deleteRange(p0, p1, false);
+    }
+    pub fn inserted(v: ChordView, p0: usize, bytes: []const u8) Text.Error!void {
+        for (v.texts) |u| try u.insertAt(p0, bytes, false);
+    }
+};
