@@ -16,12 +16,11 @@ one fact that had gone stale and wrong (PR creation — see below).
 
 ## ⚠ In-flight claims (check before touching these areas)
 
-- **Open PRs:** #103 (`grok/chord-undo-view`: a Snarf-chord undo
-  repaints the frame; #102 step 16). Step 17 is still the Mac devdraw
-  mapping: Control while Option is held is a plain button 1, so the
-  2-1 Look chord cannot be formed. #101 (`grok/monadnock-default`:
-  monadnock is the default scheme, ADR-0009) is open and not merged;
-  the installed binary stays sunapee until that lands and `make install`.
+- **Open PRs:** none. #103 merged (Snarf-chord undo repaints the frame).
+  #101 merged (monadnock is the default, ADR-0009). The installed binary
+  stays on the old build until `make install`. Step 17 is still #104:
+  Control while Option is held is a plain button 1, so the 2-1 Look chord
+  cannot be formed.
   Walkthrough issues filed 2026-12-13: #99 Dump does not store the Mac
   window size, #100 a click on `/mnt/snarf-self` does nothing (rename
   to `/mnt/snarf` is deferred), #102 the two chords. Checklist steps
